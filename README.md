@@ -151,7 +151,7 @@ Contraseña: profesor
 ---
 
 ## 👩‍💻 Autora
-Priscila Rodríguez
+Priscila Rodríguez - 
 Estudiante de Licenciatura en Sistemas de la Información
 
 ---
