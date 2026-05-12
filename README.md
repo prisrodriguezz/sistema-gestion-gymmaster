@@ -8,11 +8,6 @@ Este proyecto fue desarrollado como trabajo académico en equipo (2 integrantes)
 
 ---
 
-## 🎥 Demo del sistema
-👉 https://youtube.com/tu-video
-
----
-
 ## ⚙️ Funcionalidades principales
 
 - Gestión de clientes (CRUD)
