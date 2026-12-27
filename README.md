@@ -1,10 +1,10 @@
 # 🏋️‍♂️ Sistema de Gestión de Gimnasio - GymMaster
 
-## 📌 Descripción
+## Descripción
 
 GymMaster es una aplicación de escritorio desarrollada en C# con SQL Server que permite la gestión integral de un gimnasio, incluyendo la administración de clientes, pagos y rutinas.
 
-Este proyecto fue desarrollado como trabajo académico en equipo (2 integrantes), con participación principal en el diseño, desarrollo e implementación del sistema.
+Este proyecto fue desarrollado como trabajo académico para la materia Taller de Programación II en equipo (2 integrantes), con participación principal en el diseño, desarrollo e implementación del sistema.
 
 ---
 
@@ -16,7 +16,6 @@ Este proyecto fue desarrollado como trabajo académico en equipo (2 integrantes)
 - Gestión de rutinas
 - Generación y restauración de backups de base de datos
 
----
 
 ## 👥 Roles del sistema
 
@@ -33,7 +32,6 @@ Este proyecto fue desarrollado como trabajo académico en equipo (2 integrantes)
 - Administración de alumnos y pagos
 - Puede visualizar la lista de Planes y Usuarios
 
----
 
 ## 🛠️ Tecnologías utilizadas
 
@@ -43,7 +41,6 @@ Este proyecto fue desarrollado como trabajo académico en equipo (2 integrantes)
 - SQL Server
 - ADO.NET
 
----
 
 ## 🧱 Arquitectura
 
@@ -54,7 +51,6 @@ El sistema implementa una arquitectura en capas:
 - **Capa Datos:** acceso a base de datos
 - **Capa Entidad:** definición de objetos del dominio
 
----
 
 ## ⚙️ Instalación y configuración
 
@@ -128,31 +124,3 @@ DNI: 55555555
 Contraseña: profesor
 
 ---
-
-## ⚠️ Notas
-
-* El nombre del servidor SQL puede variar según la instalación local.
-* Asegurarse de que el servicio de SQL Server esté en ejecución.
-* Verificar que la base de datos `GymMaster` exista antes de ejecutar el sistema.
-
----
-
-## 🚧 Mejoras futuras
-
-* Refactorización del acceso a datos para cumplir completamente con la arquitectura en capas
-* Implementación de autenticación más robusta
-* Mejora de la interfaz de usuario
-
----
-
-## 👩‍💻 Autora
-Priscila Rodríguez - 
-Estudiante de Licenciatura en Sistemas de la Información
-
----
-
-## 📄 Documentación
-
-📁 Manual de usuario disponible en:
-
-/docs/Manual de Usuario - GymMaster.pdf
