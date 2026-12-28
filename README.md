@@ -2,144 +2,173 @@
 
 ## Descripción
 
-GymMaster es una aplicación de escritorio desarrollada en C# con SQL Server que permite la gestión integral de un gimnasio, incluyendo la administración de clientes, pagos y rutinas.
+GymMaster es una aplicación de escritorio desarrollada en C# y SQL Server para gestionar las operaciones de un gimnasio, incluyendo la administración de alumnos, usuarios, pagos y planes de entrenamiento.
 
-Este proyecto fue desarrollado como trabajo académico para la materia Taller de Programación II en equipo (2 integrantes), con participación principal en el diseño, desarrollo e implementación del sistema.
+El proyecto fue desarrollado originalmente como trabajo académico para la materia Taller de Programación II, en equipo de dos integrantes, con participación principal en el análisis, diseño, desarrollo e implementación del sistema.
+
+Posteriormente, se realizó una revisión técnica y una mejora incremental del proyecto, corrigiendo problemas funcionales, de seguridad y mantenibilidad, sin modificar su arquitectura original de cuatro capas.
 
 ---
 
 ## ⚙️ Funcionalidades principales
 
-- Gestión de clientes (CRUD)
-- Registro y control de pagos
-- Gestión de usuarios (CRUD)
-- Gestión de rutinas
-- Generación y restauración de backups de base de datos
-
+- Gestión de alumnos: registro, consulta, modificación y baja de alumnos.
+- Gestión de usuarios: administración de usuarios y roles del sistema.
+- Gestión de pagos: registro y control de cuotas.
+- Planes de entrenamiento: administración de rutinas y ejercicios.
+- Backups: generación y restauración de copias de seguridad de la base de datos.
+- Reportes: generación de informes para la gestión del gimnasio.
 
 ## 👥 Roles del sistema
 
 ### 🔹 Propietario
-- Registro de nuevos usuarios
-- Puede realizar backups
-- Acceso a una serie de reportes
+- Registro de nuevos usuarios.
+- Generación de backups de la base de datos.
+- Acceso a reportes del sistema.
 
 ### 🔹 Coach
-- Administración de Planes de Entrenamiento
-- Listado de todos sus Alumnos
+- Administración de planes de entrenamiento.
+- Consulta de sus alumnos.
 
 ### 🔹 Administrador
-- Administración de alumnos y pagos
-- Puede visualizar la lista de Planes y Usuarios
+- Administración de alumnos y pagos.
+- Consulta de planes de entrenamiento y profesores.
 
 
 ## 🛠️ Tecnologías utilizadas
 
-- C#
-- .NET Framework
-- Windows Forms
-- SQL Server
-- ADO.NET
+- Lenguaje: C#
+- Framework: .NET Framework 4.7.2
+- Interfaz de usuario: Windows Forms
+- Base de datos: Microsoft SQL Server
+- Acceso a datos: ADO.NET
+- Pruebas unitarias: MSTest
 
 
 ## 🧱 Arquitectura
 
-El sistema implementa una arquitectura en capas:
+El sistema implementa una arquitectura tradicional de cuatro capas, separando las responsabilidades de la aplicación:
 
-- **Capa Presentación:** interfaz de usuario (Windows Forms)
-- **Capa Negocio:** lógica del sistema
-- **Capa Datos:** acceso a base de datos
-- **Capa Entidad:** definición de objetos del dominio
+| Capa | Responsabilidad |
+|---|---|
+| **Capa Presentación** | Interfaz gráfica desarrollada con Windows Forms. |
+| **Capa Negocio** | Implementación de reglas y validaciones del sistema. |
+| **Capa Datos** | Acceso y persistencia de información mediante ADO.NET y procedimientos almacenados. |
+| **Capa Entidad** | Definición de las entidades y objetos utilizados por las distintas capas. |
 
 
 ## ⚙️ Instalación y configuración
 
 ### 1. Requisitos
 
-- SQL Server (Express o superior)
-- SQL Server Management Studio (SSMS)
-- Visual Studio
-- .NET Framework 4.7.2 o superior
+- Windows.
+- Visual Studio con soporte para .NET Framework 4.7.2.
+- Microsoft SQL Server (Express o superior).
+- SQL Server Management Studio (SSMS).
 
 ---
 
 ### 2. Configuración de la base de datos
 
-1. Abrir SQL Server Management Studio (SSMS)
-2. Conectarse a su instancia de SQL Server
-   (por ejemplo: `.\SQLEXPRESS`, `localhost\SQLEXPRESS`, `NOMBREPC\SQLEXPRESS2022`)
-3. Ejecutar los scripts SQL incluidos en la carpeta `/database` en el siguiente orden:
+1. Abrir SQL Server Management Studio.
+2. Conectarse a una instancia de SQL Server.
+3. Ejecutar los scripts ubicados en la carpeta `/database`, respetando el siguiente orden:
 
-* `BDGymMaster_CreacionDeTablas.sql`
-* `BDGymMaster_CreacionDeProcedimientos.sql`
-* `BDGymMaster_InsercionDeDatos.sql`
+   1. `BDGymMaster_CreacionDeTablas.sql`
+   2. `BDGymMaster_CreacionDeProcedimientos.sql`
+   3. `BDGymMaster_InsercionDeDatos.sql`
 
 ---
 
 ### 3. Configuración de la conexión
 
-1. Abrir el archivo `App.config` en el proyecto de presentación
-2. Buscar la sección:
-
-```
-<connectionStrings>
-    <add name="cadena_conexion" 
-         connectionString="..." 
-         providerName="System.Data.SqlClient" />
-</connectionStrings>
-```
-
-3. Reemplazar el valor de `Data Source` por su instancia de SQL Server
+1. Abrir el archivo `App.config` del proyecto de presentación.
+2. Localizar la sección `connectionStrings`.
+3. Modificar el valor de `Data Source` para indicar la instancia local de SQL Server.
 
 Ejemplo:
 
-```
-Data Source=.\SQLEXPRESS;Initial Catalog=GymMaster;Integrated Security=True
+```xml
+<connectionStrings>
+    <add name="cadena_conexion"
+         connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=GymMaster;Integrated Security=True"
+         providerName="System.Data.SqlClient" />
+</connectionStrings>
 ```
 
 ---
 
 ### 4. Ejecución
 
-1. Abrir la solución (`.sln`) en Visual Studio
-2. Compilar el proyecto
-3. Ejecutar la aplicación (`F5`)
+1. Abrir la solución `.sln` en Visual Studio.
+2. Verificar la configuración de compilación.
+3. Compilar la solución.
+4. Ejecutar el proyecto de presentación mediante `F5`.
 
 ---
 
-### 5. Acceso al sistema
+### 5. Usuarios de prueba
 
-El sistema incluye usuarios de prueba para cada rol:
+El sistema incluye usuarios de prueba para explorar las funcionalidades correspondientes a cada rol.
 
-🔹 Propietario
-DNI: 12345678
-Contraseña: propietario
+| Rol | DNI | Contraseña |
+|---|---|---|
+| Propietario | `12345678` | `propietario` |
+| Administrador | `44444444` | `administrador` |
+| Coach | `55555555` | `profesor` |
 
-🔹 Administrador
-DNI: 44444444
-Contraseña: administrador
-
-🔹 Coach
-DNI: 55555555
-Contraseña: profesor
+Estas credenciales son exclusivamente para pruebas y demostración local.
 
 ---
 
 ## 🧪 Pruebas unitarias
 
-El proyecto incluye pruebas unitarias en `CapaNegocio.Tests` (MSTest) para validar reglas de negocio, hashing de contraseñas, validaciones de usuario, pagos y backup sin depender de SQL Server.
+El proyecto incorpora un conjunto de pruebas unitarias desarrollado con **MSTest**, ubicado en `CapaNegocio.Tests`.
 
-- Desde **Visual Studio**: **Prueba → Explorador de pruebas → Ejecutar todas las pruebas**.
+Las pruebas contemplan:
 
----
+- Hashing y verificación de contraseñas.
+- Validaciones de usuarios.
+- Reglas de negocio relacionadas con pagos.
+- Operaciones y validaciones de backups.
+
+Para ejecutarlas desde Visual Studio:
+
+1. Abrir el Explorador de pruebas.
+2. Seleccionar **Ejecutar todas las pruebas**.
+
+Las pruebas están diseñadas para validar los componentes contemplados sin requerir una conexión activa a SQL Server.
 
 ## 🔧 Mejoras técnicas incorporadas
 
-A partir de una revisión técnica posterior al desarrollo académico original, se aplicaron las siguientes mejoras conservando la arquitectura de 4 capas:
+Como parte de una revisión técnica posterior al desarrollo académico original, se realizaron mejoras incrementales para fortalecer la seguridad, integridad y mantenibilidad del sistema, conservando las tecnologías y la arquitectura de cuatro capas.
 
-- **Base de datos e integridad:** Corrección de scripts iniciales (`Rol` base y datos de prueba), clave foránea `Alumno.id_membresia`, restricciones `UNIQUE` en `dni` y manejo de alumnos sin pagos previos en `SP_VerificarCuotaAlumno`.
-- **Seguridad:** Hashing de contraseñas con `PBKDF2` (SHA-256 + salt), autenticación puntual por DNI (`SP_AUTENTICARUSUARIO`), exclusión de contraseñas en listados y parametrización de consultas de Backup/Restore.
-- **Integridad transaccional:** Registro atómico de pagos cabecera/detalle mediante `SqlTransaction` (`CN_Pago` / `CD_Pago`).
-- **Separación de capas y mantenibilidad:** Eliminación de cadenas de conexión y consultas SQL directas en `CapaPresentacion` (`Reportes.cs`, `BackUp.cs`), unificación de validaciones en `CN_usuario`, limpieza de referencias no utilizadas en `.csproj` y agregado de pruebas unitarias.
+### Base de datos e integridad
+- Corrección de los scripts de creación e inicialización de la base de datos.
+- Incorporación de clave foránea para la relación entre alumnos y membresías.
+- Restricciones `UNIQUE` para evitar DNI duplicados.
+- Corrección del manejo de alumnos sin pagos previos.
 
-> **Nota sobre Backup y Restauración:** En Windows, el servicio de SQL Server (por ejemplo `NT SERVICE\MSSQL$SQLEXPRESS2022`) requiere permisos de lectura/escritura sobre la carpeta donde se guarden o lean los archivos `.bak`. Si colocás los backups dentro de tu carpeta de usuario (`C:\Users\...`), otorgá permiso de lectura al servicio de SQL Server o utilizá la carpeta `Backup` de la instancia. En la carpeta `backup-prueba/` se incluyen archivos `.bak` de ejemplo para realizar pruebas.
+### Seguridad
+- Implementación de hashing de contraseñas mediante PBKDF2, utilizando SHA-256 y salt.
+- Incorporación de autenticación puntual por DNI mediante `SP_AUTENTICARUSUARIO`.
+- Exclusión de contraseñas en los listados de usuarios.
+- Parametrización de consultas de Backup y Restore.
+
+### Integridad transaccional
+- Incorporación de `SqlTransaction` para garantizar la atomicidad del registro de pagos, incluyendo cabecera y detalle.
+
+### Separación de responsabilidades y mantenibilidad
+- Centralización del acceso a datos de Backup y Reportes en sus respectivas capas.
+- Eliminación de cadenas de conexión hardcodeadas y consultas SQL directas en la capa de presentación.
+- Unificación de validaciones de usuarios.
+- Limpieza de referencias no utilizadas en los archivos de proyecto.
+- Incorporación de pruebas unitarias para componentes de la capa de negocio.
+
+## 💾 Consideraciones sobre Backup y Restore
+
+Las operaciones de backup y restauración requieren que la cuenta del servicio de SQL Server tenga permisos de lectura y escritura sobre la carpeta utilizada para almacenar los archivos `.bak`.
+
+Se recomienda utilizar una carpeta accesible para el servicio de SQL Server y verificar sus permisos antes de realizar estas operaciones.
+
+En la carpeta `backup-prueba/` se incluyen archivos `.bak` de ejemplo para realizar pruebas locales.
