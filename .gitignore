@@ -16,3 +16,8 @@ packages/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Test results and runtime artifacts
+TestResults/
+*.bak
+PdfsDePagos/

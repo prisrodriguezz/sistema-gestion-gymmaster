@@ -1,14 +1,14 @@
 -- INSERCION DE DATOS
 
-INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contraseÒa, apellido)
+INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contrase√±a, apellido)
 VALUES (1, 'Gimnasio', 'gymmaster@gmail.com', '3794556789', '12345678', '2010-05-20', 1, 'propietario', 'Gymmaster');
 SELECT * FROM Usuario
 
 -- NUEVO ADMIN Y COACH
-INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contraseÒa, apellido)
+INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contrase√±a, apellido)
 VALUES (2, 'Juan', 'juanperez@gmail.com', '3794442314', '44444444', '2000-10-15', 1, 'administrador', 'Perez');
 
-INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contraseÒa, apellido)
+INSERT INTO Usuario (id_rol, nombre, email, telefono, dni, fecha_nacimiento, estado, contrase√±a, apellido)
 VALUES (3, 'Pablo', 'pablogomez@gmail.com', '3794114567', '55555555', '2005-03-30', 1, 'profesor', 'Gomez');
 
 -- Insertar datos en la tabla Membresia
@@ -43,14 +43,14 @@ VALUES
 -- Insertar datos en la tabla Alumno
 INSERT INTO Alumno (id_usuario, id_membresia, id_plan, nombre, apellido, email, telefono, foto, dni, fecha_nacimiento, contacto_emergencia, sexo, observaciones, estado)
 VALUES 
-(1, 1, 1, 'Juan', 'PÈrez', 'juan@example.com', '123456789', NULL, '12345678', '1990-01-01', '555-1234', 'Masculino', NULL, 1),
-(2, 2, 2, 'MarÌa', 'Gonz·lez', 'maria@example.com', '987654321', NULL, '87654321', '1992-02-02', '555-5678', 'Femenino', NULL, 1),
-(3, 1, 1, 'Pedro', 'LÛpez', 'pedro@example.com', '456789123', NULL, '23456789', '1985-03-03', '555-8765', 'Masculino', NULL, 1),
-(4, 3, 2, 'Ana', 'RamÌrez', 'ana@example.com', '321654987', NULL, '34567890', '1988-04-04', '555-4321', 'Femenino', NULL, 1);
+(1, 1, 1, 'Juan', 'P√©rez', 'juan@example.com', '123456789', NULL, '12345678', '1990-01-01', '555-1234', 'Masculino', NULL, 1),
+(2, 2, 2, 'Mar√≠a', 'Gonz√°lez', 'maria@example.com', '987654321', NULL, '87654321', '1992-02-02', '555-5678', 'Femenino', NULL, 1),
+(3, 1, 1, 'Pedro', 'L√≥pez', 'pedro@example.com', '456789123', NULL, '23456789', '1985-03-03', '555-8765', 'Masculino', NULL, 1),
+(3, 3, 2, 'Ana', 'Ram√≠rez', 'ana@example.com', '321654987', NULL, '34567890', '1988-04-04', '555-4321', 'Femenino', NULL, 1);
 
 -- Insertar Medios de pago
 INSERT INTO MedioDePago (nombre, comision, fechaCreacion, estado)
-VALUES ('Tarjeta de CrÈdito', 2.50, GETDATE(), 1),
+VALUES ('Tarjeta de Cr√©dito', 2.50, GETDATE(), 1),
        ('Transferencia Bancaria', 0.00, GETDATE(), 1),
        ('Paypal', 3.00, GETDATE(), 1),
        ('Efectivo', 0.00, GETDATE(), 1);

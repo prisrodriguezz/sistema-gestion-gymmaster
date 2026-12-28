@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using System.Configuration;
-using System.Data.SqlClient;
 using CapaEntidad;
 using CapaNegocio;
 
@@ -20,8 +19,6 @@ namespace CapaPresentacion
 {
     public partial class Reportes : Form
     {
-        private SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=GymMaster;Integrated Security=True");
-
         public Reportes()
         {
             InitializeComponent();
@@ -69,43 +66,15 @@ namespace CapaPresentacion
 
         private int ObtenerCantidad(string tipo)
         {
-            int count = 0;
-            string query = "";
-
-            switch (tipo)
+            try
             {
-                case "Alumnos":
-                    query = "SELECT COUNT(*) FROM Alumno WHERE estado = 1";
-                    break;
-                case "Coachs":
-                    query = "SELECT COUNT(*) FROM Usuario WHERE id_rol = 3 AND estado = 1";
-                    break;
-                case "Planes de entrenamiento":
-                    query = "SELECT COUNT(*) FROM PlanEntrenamiento WHERE estado = 1";
-                    break;
-                case "Usuarios": // Añadido para contar todos los administradores
-                    query = "SELECT COUNT(*) FROM Usuario WHERE id_rol = 2 AND estado = 1";
-                    break;
+                return new CN_Reportes().ObtenerCantidad(tipo);
             }
-
-            using (SqlCommand command = new SqlCommand(query, connection))
+            catch (Exception ex)
             {
-                try
-                {
-                    connection.Open();
-                    count = (int)command.ExecuteScalar();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Error al obtener la cantidad: " + ex.Message);
-                }
-                finally
-                {
-                    connection.Close();
-                }
+                MessageBox.Show("Error al obtener la cantidad: " + ex.Message);
+                return 0;
             }
-
-            return count;
         }
 
 

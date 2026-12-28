@@ -21,7 +21,7 @@ CREATE TABLE Usuario (
     nombre NVARCHAR(100) NOT NULL,
     email NVARCHAR(100) NOT NULL,
     telefono NVARCHAR(50),
-    dni NVARCHAR(20),
+    dni NVARCHAR(20) UNIQUE,
     fecha_nacimiento DATE,
     estado BIT NOT NULL,
 	contraseña NVARCHAR(255),
@@ -68,26 +68,6 @@ CREATE TABLE Plan_Ejercicio (
 );
 GO
 
--- Crear tabla Alumno
-CREATE TABLE Alumno (
-    id_alumno INT PRIMARY KEY IDENTITY(1,1),
-    id_usuario INT FOREIGN KEY REFERENCES Usuario(id_usuario),
-    id_membresia INT,
-    id_plan INT FOREIGN KEY REFERENCES PlanEntrenamiento(id_plan),
-    nombre NVARCHAR(100) NOT NULL,
-    apellido NVARCHAR(100) NOT NULL,
-    email NVARCHAR(100),
-    telefono NVARCHAR(50),
-    foto NVARCHAR(MAX),
-    dni NVARCHAR(20),
-    fecha_nacimiento DATE,
-    contacto_emergencia NVARCHAR(100),
-    sexo NVARCHAR(10),
-    observaciones NVARCHAR(MAX),
-    estado BIT NOT NULL
-);
-GO
-
 -- Crear tabla Membresia
 CREATE TABLE Membresia (
     id_membresia INT PRIMARY KEY IDENTITY(1,1),
@@ -95,6 +75,26 @@ CREATE TABLE Membresia (
     duracion INT,
     fecha_creacion DATE,
     costo DECIMAL(10, 2),
+    estado BIT NOT NULL
+);
+GO
+
+-- Crear tabla Alumno
+CREATE TABLE Alumno (
+    id_alumno INT PRIMARY KEY IDENTITY(1,1),
+    id_usuario INT FOREIGN KEY REFERENCES Usuario(id_usuario),
+    id_membresia INT FOREIGN KEY REFERENCES Membresia(id_membresia),
+    id_plan INT FOREIGN KEY REFERENCES PlanEntrenamiento(id_plan),
+    nombre NVARCHAR(100) NOT NULL,
+    apellido NVARCHAR(100) NOT NULL,
+    email NVARCHAR(100),
+    telefono NVARCHAR(50),
+    foto NVARCHAR(MAX),
+    dni NVARCHAR(20) UNIQUE,
+    fecha_nacimiento DATE,
+    contacto_emergencia NVARCHAR(100),
+    sexo NVARCHAR(10),
+    observaciones NVARCHAR(MAX),
     estado BIT NOT NULL
 );
 GO
@@ -146,6 +146,13 @@ CREATE TABLE Permiso(
     id_rol INT REFERENCES ROL(id_rol),
     nombreMenu NVARCHAR(100) NOT NULL,
 );
+
+-- INSERCION DE ROLES BASE
+INSERT INTO Rol (descripcion)
+VALUES ('Propietario'),
+       ('Administrador'),
+       ('Coach');
+GO
 
 -- ASIGNACION DE VISTAS PARA CADA ROL
 INSERT INTO Permiso(id_rol, nombreMenu)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -64,7 +65,14 @@ namespace CapaPresentacion
                     textBoxRutaImagen.Text = item.foto;
 
                     rutaImagen = item.foto;
-                    pictureBox1.Image = Image.FromFile(rutaImagen); // Cargar la imagen si está disponible
+                    if (!string.IsNullOrWhiteSpace(rutaImagen) && File.Exists(rutaImagen))
+                    {
+                        pictureBox1.Image = Image.FromFile(rutaImagen); // Cargar la imagen si está disponible
+                    }
+                    else
+                    {
+                        pictureBox1.Image = Properties.Resources.siluetaPerfilPersona;
+                    }
 
                     // Asignar el sexo
                     if (item.sexo == "Masculino")

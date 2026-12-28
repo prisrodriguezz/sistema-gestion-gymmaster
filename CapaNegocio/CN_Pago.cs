@@ -15,22 +15,12 @@ namespace CapaNegocio
         private CD_Pago objPago = new CD_Pago();
         public int ProcesarPago(Pago pago, List<PagoDetalle> detalles)
         {
-            int idPago = objPago.RegistrarPago(pago);  // Registrar el pago y obtener el ID generado
-
-            if (idPago > 0)
+            if (pago == null || detalles == null || detalles.Count == 0)
             {
-                foreach (var detalle in detalles)
-                {
-                    detalle.id_pago = new Pago { id_pago = idPago };  // Asignar el ID de pago al detalle
-                    if (!objPago.RegistrarPagoDetalle(detalle))
-                    {
-                        return -1;  // Si falla la inserción de algún detalle, retornar -1 indicando error
-                    }
-                }
-                return idPago;
+                return -1;
             }
 
-            return -1; // Si no se generó el pago, retornar -1
+            return objPago.RegistrarPagoCompleto(pago, detalles);
         }
 
 

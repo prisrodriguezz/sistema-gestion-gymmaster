@@ -23,19 +23,18 @@ namespace CapaPresentacion
 
         private void BIngresar_Click(object sender, EventArgs e)
         {
-            List<Usuario> TEST = new CN_usuario().Listar();
-            Usuario ousuario = new CN_usuario().Listar().Where(u => u.dni == textBoxDni.Text && u.contraseña == textBoxContraseña.Text).FirstOrDefault();
+            Usuario ousuario = new CN_usuario().Autenticar(textBoxDni.Text, textBoxContraseña.Text, out string mensaje);
 
-            if(ousuario == null)
+            if (ousuario == null)
             {
-                MessageBox.Show("Los datos ingresados son incorrectos o el usuario no existe.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(mensaje, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 textBoxDni.Text = "";
                 textBoxContraseña.Text = "";
             }
             else if (!ousuario.estado)
             {
-                MessageBox.Show("El usuario está inactivo.", "Usuario Inactivo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(mensaje, "Usuario Inactivo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                 textBoxDni.Text = "";
                 textBoxContraseña.Text = "";

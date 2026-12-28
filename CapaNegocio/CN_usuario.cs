@@ -18,10 +18,12 @@ namespace CapaNegocio
         }
 
 
-        public int Registrar(Usuario obj, out string mensaje)
+        private bool ValidarUsuario(Usuario obj, out string mensaje)
         {
-            // Validaciones
-            if (string.IsNullOrWhiteSpace(obj.nombre) ||
+            mensaje = string.Empty;
+
+            if (obj == null ||
+                string.IsNullOrWhiteSpace(obj.nombre) ||
                 string.IsNullOrWhiteSpace(obj.apellido) ||
                 string.IsNullOrWhiteSpace(obj.email) ||
                 string.IsNullOrWhiteSpace(obj.contraseña) ||
@@ -29,86 +31,63 @@ namespace CapaNegocio
                 string.IsNullOrWhiteSpace(obj.telefono))
             {
                 mensaje = "Todos los campos son obligatorios.";
-                return 0; // Indica que la operación no se realizó
+                return false;
             }
 
-            // Validar formato del email
             if (!Regex.IsMatch(obj.email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 mensaje = "El formato del Email no es válido.";
-                return 0;
+                return false;
             }
 
-            // Validar longitud de la contraseña
             if (obj.contraseña.Length < 8)
             {
                 mensaje = "La contraseña debe tener al menos 8 caracteres.";
-                return 0;
+                return false;
             }
 
-            // Validar longitud del DNI
             if (obj.dni.Length != 8)
             {
                 mensaje = "El DNI debe tener exactamente 8 caracteres.";
-                return 0;
+                return false;
             }
 
-            // Validar longitud del teléfono
             if (obj.telefono.Length < 7 || obj.telefono.Length > 15)
             {
                 mensaje = "El número de teléfono debe tener entre 7 y 15 dígitos.";
+                return false;
+            }
+
+            return true;
+        }
+
+        public int Registrar(Usuario obj, out string mensaje)
+        {
+            if (!ValidarUsuario(obj, out mensaje))
+            {
                 return 0;
             }
 
-            // Si todas las validaciones pasan, llama al método de la capa de datos
+            if (!PasswordHasher.IsHashed(obj.contraseña))
+            {
+                obj.contraseña = PasswordHasher.Hash(obj.contraseña);
+            }
+
             return objcd_usuario.Registrar(obj, out mensaje);
         }
 
-
-
         public bool Editar(Usuario obj, out string mensaje)
         {
-            // Validaciones
-            if (string.IsNullOrWhiteSpace(obj.nombre) ||
-                string.IsNullOrWhiteSpace(obj.apellido) ||
-                string.IsNullOrWhiteSpace(obj.email) ||
-                string.IsNullOrWhiteSpace(obj.contraseña) ||
-                string.IsNullOrWhiteSpace(obj.dni) ||
-                string.IsNullOrWhiteSpace(obj.telefono))
+            if (!ValidarUsuario(obj, out mensaje))
             {
-                mensaje = "Todos los campos son obligatorios.";
-                return false; // Indica que la operación no se realizó
-            }
-
-            // Validar formato del email
-            if (!Regex.IsMatch(obj.email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            {
-                mensaje = "El formato del Email no es válido.";
                 return false;
             }
 
-            // Validar longitud de la contraseña
-            if (obj.contraseña.Length < 8)
+            if (!PasswordHasher.IsHashed(obj.contraseña))
             {
-                mensaje = "La contraseña debe tener al menos 8 caracteres.";
-                return false;
+                obj.contraseña = PasswordHasher.Hash(obj.contraseña);
             }
 
-            // Validar longitud del DNI
-            if (obj.dni.Length != 8)
-            {
-                mensaje = "El DNI debe tener exactamente 8 caracteres.";
-                return false;
-            }
-
-            // Validar longitud del teléfono
-            if (obj.telefono.Length < 7 || obj.telefono.Length > 15)
-            {
-                mensaje = "El número de teléfono debe tener entre 7 y 15 dígitos.";
-                return false;
-            }
-
-            // Si todas las validaciones pasan, llama al método de la capa de datos
             return objcd_usuario.Editar(obj, out mensaje);
         }
         
@@ -142,6 +121,42 @@ namespace CapaNegocio
             }
 
             return usuario;
+        }
+
+        public Usuario Autenticar(string dni, string contraseña, out string mensaje)
+        {
+            mensaje = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(dni) || string.IsNullOrWhiteSpace(contraseña))
+            {
+                mensaje = "Debe ingresar DNI y contraseña.";
+                return null;
+            }
+
+            try
+            {
+                Usuario usuario = objcd_usuario.ObtenerPorDniParaAutenticacion(dni.Trim());
+                if (usuario == null || !PasswordHasher.Verify(contraseña, usuario.contraseña))
+                {
+                    mensaje = "Los datos ingresados son incorrectos o el usuario no existe.";
+                    return null;
+                }
+
+                if (!usuario.estado)
+                {
+                    mensaje = "El usuario está inactivo.";
+                    return usuario;
+                }
+
+                // No exponer el hash hacia la capa de presentación
+                usuario.contraseña = string.Empty;
+                return usuario;
+            }
+            catch (Exception ex)
+            {
+                mensaje = "Error al intentar autenticar el usuario: " + ex.Message;
+                return null;
+            }
         }
     }
 }
