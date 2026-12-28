@@ -9,13 +9,14 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 
-using System.Data.SqlClient;
+using CapaNegocio;
 using System.IO; // Para manejar rutas de archivos
 
 namespace CapaPresentacion
 {
     public partial class BackUp : Form
     {
+        private readonly CN_Backup _backupNegocio = new CN_Backup();
         private string rutaGuardado = string.Empty; // Variable para almacenar la ruta de guardado
         private string rutaArchivoRestauracion = string.Empty;
 
@@ -29,19 +30,10 @@ namespace CapaPresentacion
         {
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=GymMaster;Integrated Security=True"))
+                List<string> bases = _backupNegocio.ListarBasesDatosGym();
+                foreach (string nombreBase in bases)
                 {
-                    connection.Open();
-                    // Consulta para obtener los nombres de las bases de datos que contienen "Gym" en el nombre
-                    string query = "SELECT name FROM sys.databases WHERE name LIKE '%Gym%'";
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        SqlDataReader reader = command.ExecuteReader();
-                        while (reader.Read())
-                        {
-                            comboBoxCoach.Items.Add(reader["name"].ToString()); // Agrega cada base de datos al ComboBox
-                        }
-                    }
+                    comboBoxCoach.Items.Add(nombreBase);
                 }
             }
             catch (Exception ex)
@@ -55,11 +47,8 @@ namespace CapaPresentacion
             // Conectar a la base de datos
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=GymMaster;Integrated Security=True"))
-                {
-                    connection.Open();
-                    MessageBox.Show("Conexión exitosa a la base de datos.");
-                }
+                _backupNegocio.ProbarConexion();
+                MessageBox.Show("Conexión exitosa a la base de datos.");
 
                 MostrarFechaUltimoBackup();
             }
@@ -81,17 +70,7 @@ namespace CapaPresentacion
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=GymMaster;Integrated Security=True"))
-                {
-                    connection.Open();
-                    string archivoBackup = Path.Combine(rutaGuardado, $"{nombreBaseDatos}_backup_{DateTime.Now:yyyyMMdd_HHmmss}.bak");
-                    string query = $"BACKUP DATABASE [{nombreBaseDatos}] TO DISK = '{archivoBackup}'";
-
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        command.ExecuteNonQuery();
-                    }
-                }
+                _backupNegocio.GenerarBackup(nombreBaseDatos, rutaGuardado);
                 MessageBox.Show("Backup generado exitosamente en: " + rutaGuardado);
             }
             catch (Exception ex)
@@ -148,46 +127,8 @@ namespace CapaPresentacion
             {
                 MostrarFechaUltimoBackup();
 
-                // Conexión a la base de datos master para realizar la restauración
-                using (SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=master;Integrated Security=True"))
-                {
-                    connection.Open();
+                _backupNegocio.RestaurarBackup(nombreBaseDatos, rutaArchivoRestauracion);
 
-                    // Desconectar a todos los usuarios de la base de datos
-                    string killConnectionsQuery = $@"
-                    DECLARE @kill varchar(8000) = '';
-                    SELECT @kill = @kill + 'KILL ' + CONVERT(varchar(5), session_id) + ';'
-                    FROM sys.dm_exec_sessions
-                    WHERE database_id  = DB_ID('{nombreBaseDatos}')
-                    EXEC(@kill);";
-
-                    using (SqlCommand command = new SqlCommand(killConnectionsQuery, connection))
-                    {
-                        command.ExecuteNonQuery();
-                    }
-
-                    // Establecer la base de datos en modo usuario único
-                    string setSingleUserQuery = $"ALTER DATABASE [{nombreBaseDatos}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;";
-                    using (SqlCommand command = new SqlCommand(setSingleUserQuery, connection))
-                    {
-                        command.ExecuteNonQuery();
-                    }
-
-                    // Comando para restaurar la base de datos
-                    string query = $"RESTORE DATABASE [{nombreBaseDatos}] FROM DISK = @rutaArchivo WITH REPLACE;";
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        command.Parameters.AddWithValue("@rutaArchivo", rutaArchivoRestauracion);
-                        command.ExecuteNonQuery();
-                    }
-
-                    // Volver a multiusuario después de la restauración
-                    string setMultiUserQuery = $"ALTER DATABASE [{nombreBaseDatos}] SET MULTI_USER;";
-                    using (SqlCommand command = new SqlCommand(setMultiUserQuery, connection))
-                    {
-                        command.ExecuteNonQuery();
-                    }
-                }
                 MessageBox.Show("Restauración completada exitosamente.");
                 textBox1_restaurar.Text = " ";
             }
@@ -225,35 +166,16 @@ namespace CapaPresentacion
             labelUltimoBackup.Visible = true;
             string nombreBaseDatos = comboBoxCoach.SelectedItem?.ToString();
 
-
             try
             {
-                using (SqlConnection connection = new SqlConnection(@"Data Source=PRISCILA\SQLEXPRESS2022;Initial Catalog=msdb;Integrated Security=True"))
+                DateTime? ultimaFechaBackup = _backupNegocio.ObtenerFechaUltimoBackup(nombreBaseDatos);
+                if (ultimaFechaBackup.HasValue)
                 {
-                    connection.Open();
-
-                    // Consulta para obtener la fecha del último backup
-                    string query = @"
-                SELECT TOP 1 backup_finish_date
-                FROM msdb.dbo.backupset
-                WHERE database_name = @nombreBaseDatos
-                ORDER BY backup_finish_date DESC";
-
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        command.Parameters.AddWithValue("@nombreBaseDatos", nombreBaseDatos);
-
-                        object result = command.ExecuteScalar();
-                        if (result != null && result != DBNull.Value)
-                        {
-                            DateTime ultimaFechaBackup = (DateTime)result;
-                            labelUltimoBackup.Text = "Último Backup: " + ultimaFechaBackup.ToString("dd/MM/yyyy HH:mm:ss");
-                        }
-                        else
-                        {
-                            labelUltimoBackup.Text = "No se encontraron backups previos.";
-                        }
-                    }
+                    labelUltimoBackup.Text = "Último Backup: " + ultimaFechaBackup.Value.ToString("dd/MM/yyyy HH:mm:ss");
+                }
+                else
+                {
+                    labelUltimoBackup.Text = "No se encontraron backups previos.";
                 }
             }
             catch (Exception ex)

@@ -17,11 +17,11 @@ namespace CapaPresentacion
     public partial class Principal : Form
     {
         //variables que sirven para almacenar el menu y formulario que se esta visualizando
-        private static IconMenuItem MenuActivo = null;
-        private static IconMenuItem SubMenuActivo = null;
-        private static Form formularioActivo = null;
+        private IconMenuItem MenuActivo = null;
+        private IconMenuItem SubMenuActivo = null;
+        private Form formularioActivo = null;
 
-        private static Usuario usuarioActual;
+        private Usuario usuarioActual;
 
         public Principal(Usuario usuario)
         {

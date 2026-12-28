@@ -46,5 +46,10 @@ namespace CapaNegocio
         {
             return objReportes.ObtenerReporteIngresosPorMembresia(desde, hasta);
         }
+
+        public int ObtenerCantidad(string tipo)
+        {
+            return objReportes.ObtenerCantidad(tipo);
+        }
     }
 }

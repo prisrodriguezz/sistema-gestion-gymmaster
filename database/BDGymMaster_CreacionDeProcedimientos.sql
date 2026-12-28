@@ -796,6 +796,13 @@ BEGIN
     WHERE a.id_alumno = @id_alumno
     GROUP BY m.duracion;
     
+    -- Verificar si el alumno tiene pagos registrados
+    IF @ultimaFechaPago IS NULL
+    BEGIN
+        SET @cuotaAlDia = 'No';
+        SET @mesesAdeudados = 0;
+        RETURN;
+    END
     -- Calcular la fecha hasta dónde alcanza la membresía
     SET @fechaCubierta = DATEADD(DAY, @duracionMembresia, @ultimaFechaPago);
     
@@ -1241,4 +1248,28 @@ BEGIN
     GROUP BY 
         m.nombre, m.duracion;
 END;
+GO
+-- PROCEDIMIENTO PARA AUTENTICAR UN USUARIO POR DNI
+CREATE PROCEDURE SP_AUTENTICARUSUARIO
+    @dni NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        u.id_usuario,
+        u.id_rol,
+        r.descripcion AS descripcion_rol,
+        u.nombre,
+        u.apellido,
+        u.email,
+        u.telefono,
+        u.dni,
+        u.fecha_nacimiento,
+        u.estado,
+        u.contraseña
+    FROM Usuario u
+    INNER JOIN Rol r ON u.id_rol = r.id_rol
+    WHERE u.dni = @dni;
+END
 GO

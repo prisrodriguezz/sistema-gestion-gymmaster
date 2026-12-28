@@ -68,6 +68,74 @@ namespace CapaDatos
             return resultado;
         }
 
+        public int RegistrarPagoCompleto(Pago pago, List<PagoDetalle> detalles)
+        {
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            {
+                conexion.Open();
+                using (SqlTransaction transaccion = conexion.BeginTransaction())
+                {
+                    try
+                    {
+                        int idPago = 0;
+
+                        using (SqlCommand cmdPago = new SqlCommand("SP_REGISTRAR_PAGO", conexion, transaccion))
+                        {
+                            cmdPago.CommandType = CommandType.StoredProcedure;
+                            cmdPago.Parameters.AddWithValue("@id_usuario", pago.id_usuario.id_usuario);
+                            cmdPago.Parameters.AddWithValue("@id_alumno", pago.id_alumno.id_alumno);
+                            cmdPago.Parameters.AddWithValue("@id_medioPago", pago.id_medioPago.id_medioPago);
+                            cmdPago.Parameters.AddWithValue("@fecha", DateTime.Now);
+                            cmdPago.Parameters.AddWithValue("@cantidad", pago.cantidad);
+                            cmdPago.Parameters.AddWithValue("@total", pago.total);
+                            cmdPago.Parameters.AddWithValue("@recargo", pago.recargo);
+
+                            SqlParameter outputIdPago = new SqlParameter("@id_pago", SqlDbType.Int)
+                            {
+                                Direction = ParameterDirection.Output
+                            };
+                            cmdPago.Parameters.Add(outputIdPago);
+
+                            cmdPago.ExecuteNonQuery();
+                            idPago = Convert.ToInt32(outputIdPago.Value);
+                        }
+
+                        if (idPago <= 0)
+                        {
+                            transaccion.Rollback();
+                            return -1;
+                        }
+
+                        foreach (PagoDetalle detalle in detalles)
+                        {
+                            using (SqlCommand cmdDetalle = new SqlCommand("SP_REGISTRAR_PAGO_DETALLE", conexion, transaccion))
+                            {
+                                cmdDetalle.CommandType = CommandType.StoredProcedure;
+                                cmdDetalle.Parameters.AddWithValue("@id_pago", idPago);
+                                cmdDetalle.Parameters.AddWithValue("@id_membresia", detalle.id_membresia.id_membresia);
+                                cmdDetalle.Parameters.AddWithValue("@periodo", detalle.periodo);
+                                cmdDetalle.Parameters.AddWithValue("@monto", detalle.monto);
+
+                                if (cmdDetalle.ExecuteNonQuery() <= 0)
+                                {
+                                    transaccion.Rollback();
+                                    return -1;
+                                }
+                            }
+                        }
+
+                        transaccion.Commit();
+                        return idPago;
+                    }
+                    catch
+                    {
+                        transaccion.Rollback();
+                        return -1;
+                    }
+                }
+            }
+        }
+
         public List<Pago> ListarPagos()
         {
             List<Pago> listaPagos = new List<Pago>();

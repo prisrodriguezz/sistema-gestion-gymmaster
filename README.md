@@ -124,3 +124,22 @@ DNI: 55555555
 Contraseña: profesor
 
 ---
+
+## 🧪 Pruebas unitarias
+
+El proyecto incluye pruebas unitarias en `CapaNegocio.Tests` (MSTest) para validar reglas de negocio, hashing de contraseñas, validaciones de usuario, pagos y backup sin depender de SQL Server.
+
+- Desde **Visual Studio**: **Prueba → Explorador de pruebas → Ejecutar todas las pruebas**.
+
+---
+
+## 🔧 Mejoras técnicas incorporadas
+
+A partir de una revisión técnica posterior al desarrollo académico original, se aplicaron las siguientes mejoras conservando la arquitectura de 4 capas:
+
+- **Base de datos e integridad:** Corrección de scripts iniciales (`Rol` base y datos de prueba), clave foránea `Alumno.id_membresia`, restricciones `UNIQUE` en `dni` y manejo de alumnos sin pagos previos en `SP_VerificarCuotaAlumno`.
+- **Seguridad:** Hashing de contraseñas con `PBKDF2` (SHA-256 + salt), autenticación puntual por DNI (`SP_AUTENTICARUSUARIO`), exclusión de contraseñas en listados y parametrización de consultas de Backup/Restore.
+- **Integridad transaccional:** Registro atómico de pagos cabecera/detalle mediante `SqlTransaction` (`CN_Pago` / `CD_Pago`).
+- **Separación de capas y mantenibilidad:** Eliminación de cadenas de conexión y consultas SQL directas en `CapaPresentacion` (`Reportes.cs`, `BackUp.cs`), unificación de validaciones en `CN_usuario`, limpieza de referencias no utilizadas en `.csproj` y agregado de pruebas unitarias.
+
+> **Nota sobre Backup y Restauración:** En Windows, el servicio de SQL Server (por ejemplo `NT SERVICE\MSSQL$SQLEXPRESS2022`) requiere permisos de lectura/escritura sobre la carpeta donde se guarden o lean los archivos `.bak`. Si colocás los backups dentro de tu carpeta de usuario (`C:\Users\...`), otorgá permiso de lectura al servicio de SQL Server o utilizá la carpeta `Backup` de la instancia. En la carpeta `backup-prueba/` se incluyen archivos `.bak` de ejemplo para realizar pruebas.

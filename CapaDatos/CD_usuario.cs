@@ -18,7 +18,7 @@ namespace CapaDatos
                 try
                 {
 
-                    string query = "SELECT u.id_usuario, u.id_rol, r.descripcion AS rol_descripcion, u.nombre, u.email, u.telefono, u.dni, u.fecha_nacimiento, u.estado, u.contraseña, u.apellido " +
+                    string query = "SELECT u.id_usuario, u.id_rol, r.descripcion AS rol_descripcion, u.nombre, u.email, u.telefono, u.dni, u.fecha_nacimiento, u.estado, u.apellido " +
                                "FROM Usuario u " +
                                "JOIN Rol r ON u.id_rol = r.id_rol";
                     SqlCommand cmd = new SqlCommand(query, conexion);
@@ -41,7 +41,6 @@ namespace CapaDatos
                                 dni = dr["dni"].ToString(),
                                 fecha_nacimiento = dr["fecha_nacimiento"].ToString(),
                                 estado = Convert.ToBoolean(dr["estado"]),
-                                contraseña = dr["contraseña"].ToString(),
                                 apellido = dr["apellido"].ToString()
 
 
@@ -248,7 +247,6 @@ namespace CapaDatos
                             telefono = reader["telefono"].ToString(),
                             dni = reader["dni"].ToString(),
                             fecha_nacimiento = reader["fecha_nacimiento"].ToString(),
-                            contraseña = reader["contraseña"].ToString(),
                             estado = Convert.ToBoolean(reader["estado"]),
                             id_rol = new Rol
                             {
@@ -261,6 +259,45 @@ namespace CapaDatos
                 catch (Exception ex)
                 {
                     mensaje = ex.Message; // Captura el mensaje de error
+                }
+            }
+
+            return usuario;
+        }
+
+        public Usuario ObtenerPorDniParaAutenticacion(string dni)
+        {
+            Usuario usuario = null;
+
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            {
+                SqlCommand cmd = new SqlCommand("SP_AUTENTICARUSUARIO", conexion);
+                cmd.Parameters.AddWithValue("@dni", dni);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                conexion.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        usuario = new Usuario
+                        {
+                            id_usuario = Convert.ToInt32(reader["id_usuario"]),
+                            nombre = reader["nombre"].ToString(),
+                            apellido = reader["apellido"].ToString(),
+                            email = reader["email"].ToString(),
+                            telefono = reader["telefono"].ToString(),
+                            dni = reader["dni"].ToString(),
+                            fecha_nacimiento = reader["fecha_nacimiento"].ToString(),
+                            contraseña = reader["contraseña"].ToString(),
+                            estado = Convert.ToBoolean(reader["estado"]),
+                            id_rol = new Rol
+                            {
+                                id_rol = Convert.ToInt32(reader["id_rol"]),
+                                descripcion = reader["descripcion_rol"].ToString()
+                            }
+                        };
+                    }
                 }
             }
 

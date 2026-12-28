@@ -23,15 +23,17 @@ namespace CapaPresentacion
     {
         private Alumno objAlumno;
         private int valor_; // para identificar si se trata de una inscripcion(0) o cobro de cuota(1)
+        private readonly Usuario _usuarioCobrador;
 
         private decimal comisionPorcentaje = 0; // Variable para almacenar la comisión
 
-        public CobrarCuotaAlumno(Alumno alumno, int valor)
+        public CobrarCuotaAlumno(Alumno alumno, int valor, Usuario usuarioCobrador = null)
         {
             InitializeComponent();
 
             objAlumno = alumno;
             valor_ = valor;
+            _usuarioCobrador = usuarioCobrador;
 
             NombreAlumno.Text = objAlumno.nombre + " " + objAlumno.apellido + " - " + objAlumno.dni;
 
@@ -176,7 +178,7 @@ namespace CapaPresentacion
 
             Pago nuevoPago = new Pago
             {
-                id_usuario = new Usuario { id_usuario = objAlumno.id_usuario },
+                id_usuario = new Usuario { id_usuario = _usuarioCobrador != null ? _usuarioCobrador.id_usuario : objAlumno.id_usuario },
                 id_alumno = objAlumno,
                 id_medioPago = new MedioPago { id_medioPago = idMedioPago },
                 fecha = DateTime.Now.ToString("yyyy-MM-dd"),
@@ -236,11 +238,13 @@ namespace CapaPresentacion
 
                 List<Usuario> listausuario = new CN_usuario().Listar();
                 var usuario = listausuario.FirstOrDefault(u => u.id_usuario == objAlumno.id_usuario);
-                paginaHTML = paginaHTML.Replace("@nombreCoach", $"{usuario.nombre} {usuario.apellido}");
+                string nombreCoach = usuario != null ? $"{usuario.nombre} {usuario.apellido}" : "Sin coach asignado";
+                paginaHTML = paginaHTML.Replace("@nombreCoach", nombreCoach);
 
                 List<PlanEntrenamiento> listaPlanes = new CN_PlanEntrenamiento().Listar();
                 var plan = listaPlanes.FirstOrDefault(p => p.id_plan == objAlumno.id_plan);
-                paginaHTML = paginaHTML.Replace("@nombrePlan", plan.nombre);
+                string nombrePlan = plan != null ? plan.nombre : "Sin plan asignado";
+                paginaHTML = paginaHTML.Replace("@nombrePlan", nombrePlan);
 
 
                 string formaMedioPago = comboBoxFormaPago.Text;

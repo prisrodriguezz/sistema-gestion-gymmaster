@@ -250,7 +250,6 @@ namespace CapaPresentacion
             textBoxDNI.Text = usuario.dni;
             textBoxEmail.Text = usuario.email;
             textBoxTelefono.Text = usuario.telefono;
-            textBoxPass.Text = usuario.contraseña;
             dateTimePicker1.Value = Convert.ToDateTime(usuario.fecha_nacimiento);
 
 

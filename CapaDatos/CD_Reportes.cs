@@ -44,10 +44,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteAlumnosActivos>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -85,10 +85,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteCoachs>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -123,10 +123,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteTotalIngresosMensuales>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -164,10 +164,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteDetallePlanesEntrenamiento>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -202,10 +202,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteIngresosPorMedioPago>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -242,10 +242,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReportePagosPorAlumno>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -280,13 +280,42 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<ReporteIngresosPorMembresia>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
+        }
+
+        public int ObtenerCantidad(string tipo)
+        {
+            string query;
+            switch (tipo)
+            {
+                case "Alumnos":
+                    query = "SELECT COUNT(*) FROM Alumno WHERE estado = 1";
+                    break;
+                case "Coachs":
+                    query = "SELECT COUNT(*) FROM Usuario WHERE id_rol = 3 AND estado = 1";
+                    break;
+                case "Planes de entrenamiento":
+                    query = "SELECT COUNT(*) FROM PlanEntrenamiento WHERE estado = 1";
+                    break;
+                case "Usuarios":
+                    query = "SELECT COUNT(*) FROM Usuario WHERE id_rol = 2 AND estado = 1";
+                    break;
+                default:
+                    throw new ArgumentException("Tipo de contador no válido.", nameof(tipo));
+            }
+
+            using (SqlConnection conexion = new SqlConnection(Conexion.cadena))
+            using (SqlCommand command = new SqlCommand(query, conexion))
+            {
+                conexion.Open();
+                return Convert.ToInt32(command.ExecuteScalar());
+            }
         }
 
     }

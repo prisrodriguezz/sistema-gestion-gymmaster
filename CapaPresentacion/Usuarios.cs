@@ -60,7 +60,7 @@ namespace CapaPresentacion
                         string accion = item.estado ? "Eliminar" : "Restaurar";
 
                         dgvdata.Rows.Add(new object[]{"Editar",accion,item.id_usuario,item.nombre, item.apellido,item.dni,
-                        item.email,fechaNacimiento.ToString("dd/MM/yyyy"),item.telefono,"Ver horario",item.id_rol.descripcion,item.estado == true ? "Activo" : "Inactivo", item.contraseña });
+                        item.email,fechaNacimiento.ToString("dd/MM/yyyy"),item.telefono,"Ver horario",item.id_rol.descripcion,item.estado == true ? "Activo" : "Inactivo", string.Empty });
                     }
                 }
 
@@ -80,7 +80,7 @@ namespace CapaPresentacion
                         string accion = item.estado ? "Eliminar" : "Restaurar";
 
                         dgvdata.Rows.Add(new object[]{"Editar",accion,item.id_usuario,item.nombre, item.apellido,item.dni,
-                        item.email,fechaNacimiento.ToString("dd/MM/yyyy"),item.telefono,"Ver horario",item.id_rol.descripcion,item.estado == true ? "Activo" : "Inactivo", item.contraseña });
+                        item.email,fechaNacimiento.ToString("dd/MM/yyyy"),item.telefono,"Ver horario",item.id_rol.descripcion,item.estado == true ? "Activo" : "Inactivo", string.Empty });
                     }
                         
                 }

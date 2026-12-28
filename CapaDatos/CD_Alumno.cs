@@ -49,10 +49,10 @@ namespace CapaDatos
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     lista = new List<Alumno>();
-                    throw ex;
+                    throw;
                 }
             }
             return lista;
@@ -222,8 +222,12 @@ namespace CapaDatos
                     cmd.ExecuteNonQuery();
 
                     // Obtener los valores de los parámetros de salida
-                    cuotaAlDia = cmd.Parameters["cuotaAlDia"].Value.ToString();
-                    mesesAdeudados = Convert.ToInt32(cmd.Parameters["mesesAdeudados"].Value);
+                    cuotaAlDia = cmd.Parameters["cuotaAlDia"].Value != DBNull.Value
+                        ? cmd.Parameters["cuotaAlDia"].Value.ToString()
+                        : string.Empty;
+                    mesesAdeudados = cmd.Parameters["mesesAdeudados"].Value != DBNull.Value
+                        ? Convert.ToInt32(cmd.Parameters["mesesAdeudados"].Value)
+                        : 0;
 
                     // Determinar el resultado de la cuota
                     resultado = cuotaAlDia == "Si";
